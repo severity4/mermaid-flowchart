@@ -183,14 +183,6 @@
             display: none;
         }
         
-        /* 標籤 */
-        .tag {
-            font-size: 12px;
-            padding: 2px 8px;
-            border-radius: 4px;
-            background: #444;
-            margin-left: 10px;
-        }
     </style>
 </head>
 <body>
@@ -435,11 +427,11 @@
         if (step.isResult) {
             renderResult(step);
         } else {
-            renderQuestion(step);
+            renderQuestion(stepId, step);
         }
     }
 
-    function renderQuestion(step) {
+    function renderQuestion(stepId, step) {
         let html = `
             <h2>${step.title}</h2>
             ${step.subtitle ? `<p class="subtitle">${step.subtitle}</p>` : ''}
@@ -458,7 +450,7 @@
         html += `</div>`;
         
         // 加上重新開始按鈕 (如果不是第一步)
-        if (step.title !== steps.start.title) {
+        if (stepId !== 'start') {
             html += `<button class="btn-restart" onclick="renderStep('start')">↺ 重新開始</button>`;
         }
 
