@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>映奧點帳務小幫手</title>
+    <title>映奧帳務小幫手</title>
     <style>
         :root {
             --bg-color: #121212;
@@ -14,6 +14,11 @@
             --accent: #ffcc00;  /* 黃色：提示/注意 */
             --danger: #ff4d4f;  /* 紅色：重點/表單 */
             --success: #52c41a; /* 綠色：完成 */
+            --line: #3a3a3a;
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
@@ -24,13 +29,14 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
+            min-height: 100dvh;
             margin: 0;
             padding: 20px;
         }
 
         .container {
             width: 100%;
-            max-width: 500px;
+            max-width: 560px;
             background-color: var(--card-bg);
             border-radius: 16px;
             box-shadow: 0 8px 30px rgba(0,0,0,0.5);
@@ -38,14 +44,68 @@
             text-align: center;
             position: relative;
             overflow: hidden;
-            border: 1px solid #333;
+            border: 1px solid var(--line);
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--text-sub);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
         }
 
         h1 {
             color: var(--accent);
-            font-size: 24px;
+            font-size: 28px;
             margin-bottom: 10px;
             margin-top: 0;
+        }
+
+        .intro {
+            color: var(--text-sub);
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0 auto 20px;
+            max-width: 420px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .quick-link,
+        .result-link {
+            align-items: center;
+            background: #262626;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            color: var(--text-main);
+            display: flex;
+            font-size: 14px;
+            font-weight: 700;
+            gap: 8px;
+            justify-content: space-between;
+            padding: 12px 14px;
+            text-decoration: none;
+            transition: border-color 0.2s, background 0.2s, transform 0.2s;
+        }
+
+        .quick-link:hover,
+        .result-link:hover {
+            background: #303030;
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .result-link {
+            border-color: rgba(24, 144, 255, 0.7);
+            justify-content: center;
+            margin-top: 16px;
         }
 
         h2 {
@@ -95,6 +155,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            font-family: inherit;
         }
 
         .btn:hover {
@@ -122,6 +183,21 @@
             font-size: 14px;
             width: auto;
             display: inline-block;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 3px;
         }
 
         /* 結果卡片樣式 */
@@ -191,19 +267,55 @@
             background: #444;
             margin-left: 10px;
         }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 24px 18px;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
+    <p class="eyebrow">INOUT · PRODUCTION OPS</p>
     <h1>帳務小幫手 🤖</h1>
+    <p class="intro">依照付款情況回答幾個問題，快速找到正確的請款或核銷方式。</p>
+
+    <nav class="quick-actions" aria-label="常用帳務入口">
+        <a class="quick-link" href="https://lookup.inoutprostu.com/" target="_blank" rel="noopener noreferrer">
+            <span>查詢合作夥伴</span><span aria-hidden="true">↗</span>
+        </a>
+        <a class="quick-link" href="https://forms.gle/ueLJ8aAC64iwjkZb6" target="_blank" rel="noopener noreferrer">
+            <span>填寫 205 支出證明單</span><span aria-hidden="true">↗</span>
+        </a>
+    </nav>
     
     <div class="progress-bar">
         <div class="progress-fill" id="progress"></div>
     </div>
 
     <!-- 步驟容器 -->
-    <div id="step-container">
+    <div id="step-container" aria-live="polite">
         <!-- 內容由 JS 動態生成 -->
     </div>
 
@@ -277,18 +389,19 @@
         },
         // C表路徑
         reimburse_has_labor: {
-            title: "這筆代墊包含「勞務費」嗎？",
-            subtitle: "例如：工讀生薪資、講師費、攝影師費用",
+            title: "這筆代墊取得什麼單據？",
+            subtitle: "勞務費、一般發票／收據，或無法取得合規單據",
             progress: 70,
             options: [
                 { text: "包含勞務", next: "result_form_c_labor" },
-                { text: "一般發票/收據", next: "result_form_c" }
+                { text: "一般發票／收據", next: "result_form_c" },
+                { text: "無法取得合規發票／收據", next: "result_expense_205" }
             ]
         },
         // --- 公司支付分支 ---
         vendor_check: {
             title: "廠商/個人建檔了嗎？",
-            subtitle: "請查詢 603 系統",
+            subtitle: "請先到合作夥伴查詢系統確認",
             progress: 50,
             options: [
                 { text: "已建檔", next: "vendor_type_check" },
@@ -360,7 +473,7 @@
             title: "📝 C表 + 勞務處理",
             content: `
                 <ul class="action-list">
-                    <li>先完成勞務單據簽署 (203表或205表)</li>
+                    <li>先完成勞務單據簽署（203表）</li>
                     <li>確認稅額與二代健保</li>
                     <li>最後填寫 <strong>C表</strong> 報銷</li>
                 </ul>
@@ -368,6 +481,21 @@
                     <strong>⚠️ 提醒：</strong><br>
                     請務必確認請領人的身分證字號與戶籍地址正確，以免扣繳失敗。
                 </div>
+            `
+        },
+        result_expense_205: {
+            isResult: true,
+            title: "📝 請填寫 205 支出證明單",
+            content: `
+                <p>適用於確實無法取得合規發票或收據、但需要說明支出事實的情況。</p>
+                <ul class="action-list">
+                    <li>填寫支出日期、對象、金額與事由</li>
+                    <li>上傳可佐證交易的附件</li>
+                    <li>完成電子簽名並保留應繳交的正本</li>
+                </ul>
+                <a class="result-link" href="https://forms.gle/ueLJ8aAC64iwjkZb6" target="_blank" rel="noopener noreferrer">
+                    填寫 205 支出證明單 ↗
+                </a>
             `
         },
         result_new_vendor: {
@@ -384,6 +512,9 @@
                     建檔審核約需 1-2 個工作天。<br>
                     審核通過後，再回來填寫 D表。
                 </div>
+                <a class="result-link" href="https://lookup.inoutprostu.com/" target="_blank" rel="noopener noreferrer">
+                    前往合作夥伴查詢系統 ↗
+                </a>
             `
         },
         result_form_d: {
@@ -448,7 +579,7 @@
 
         step.options.forEach(opt => {
             html += `
-                <button class="btn" onclick="renderStep('${opt.next}')">
+                <button class="btn" type="button" onclick="renderStep('${opt.next}')">
                     <span>${opt.text}</span>
                     <i>➔</i>
                 </button>
@@ -459,7 +590,7 @@
         
         // 加上重新開始按鈕 (如果不是第一步)
         if (step.title !== steps.start.title) {
-            html += `<button class="btn-restart" onclick="renderStep('start')">↺ 重新開始</button>`;
+            html += `<button class="btn-restart" type="button" onclick="renderStep('start')">↺ 重新開始</button>`;
         }
 
         container.innerHTML = html;
@@ -473,7 +604,7 @@
                 </div>
                 <div>${step.content}</div>
                 <div style="text-align: center; margin-top: 20px;">
-                    <button class="btn" style="display:inline-block; background:var(--primary); border:none;" onclick="renderStep('start')">
+                    <button class="btn btn-primary" type="button" onclick="renderStep('start')">
                         完成，回到首頁
                     </button>
                 </div>
